@@ -46,8 +46,8 @@ function send(method, params = {}) {
 }
 async function js(expression) {
   const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-  if (result.result?.exceptionDetails) throw new Error(JSON.stringify(result.result.exceptionDetails));
-  return result.result?.result?.value;
+  if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+  return result.result?.value;
 }
 async function waitFor(expression, timeout = 10000) {
   const started = Date.now();
