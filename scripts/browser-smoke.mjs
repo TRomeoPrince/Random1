@@ -52,7 +52,7 @@ async function js(expression) {
 async function waitFor(expression, timeout = 10000) {
   const started = Date.now();
   while (Date.now() - started < timeout) {
-    if (await js(expression)) return;
+    try { if (await js(expression)) return; } catch (_) { /* navigation may recreate execution context */ }
     await sleep(120);
   }
   throw new Error('Timed out waiting for: ' + expression);
@@ -135,5 +135,5 @@ try {
   ws?.close();
   proc.kill('SIGTERM');
   server.close();
-  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 4, retryDelay: 200 });
+  try { fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 400 }); } catch (error) { console.warn('Chrome temp cleanup skipped:', error.code); }
 }
